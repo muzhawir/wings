@@ -39,7 +39,7 @@ defmodule Wings.MixProject do
   end
 
   defp description do
-    "Elixir- and Phoenix-focused guidelines and skills that give your AI coding agents wings."
+    "Elixir/Phoenix guidelines and skills that give your AI coding agents wings."
   end
 
   defp package do
@@ -58,7 +58,7 @@ defmodule Wings.MixProject do
       authors: ["Muzhawir Amri"],
       main: "readme",
       source_ref: "v#{@version}",
-      extras: ["README.md"]
+      extras: ["README.md", "LICENSE"]
     ]
   end
 end

@@ -1,21 +1,38 @@
 # Wings
 
-**TODO: Add description**
+Elixir/Phoenix guidelines and skills that give your AI coding agents wings.
+
+> Wings is in early development. The commands below describe the planned first release and do not work yet.
+
+## Introduction
+
+Wings looks at the packages in your Mix project and gives Claude Code and Codex the guidelines and skills that match them. Phoenix's own usage rules are read from the version you have installed, so your agents follow the advice written for it.
 
 ## Installation
 
-If [available in Hex](https://hex.pm/docs/publish), the package can be installed
-by adding `wings` to your list of dependencies in `mix.exs`:
+Add `wings` to your dependencies in `mix.exs`:
 
 ```elixir
 def deps do
   [
-    {:wings, "~> 0.1.0"}
+    {:wings, "~> 0.1", only: :dev, runtime: false}
   ]
 end
 ```
 
-Documentation can be generated with [ExDoc](https://github.com/elixir-lang/ex_doc)
-and published on [HexDocs](https://hexdocs.pm). Once published, the docs can
-be found at <https://hexdocs.pm/wings>.
+Then fetch it and sync your project:
 
+```shell
+mix deps.get
+mix wings.sync
+```
+
+This writes `AGENTS.md`, `CLAUDE.md`, and the skills for each agent. Commit them so your whole team works with the same guidance.
+
+## Customization
+
+Add your own guidelines and skills, or replace the built-in ones, in your project's `.ai/` directory. Run `mix wings.sync` again to apply them.
+
+## License
+
+Wings is open-source software licensed under the [MIT license](LICENSE).
