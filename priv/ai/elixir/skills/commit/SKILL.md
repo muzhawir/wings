@@ -194,7 +194,8 @@ sequenceDiagram
 
 A single-mode commit of several changes, and every `/commit-squash` message that covers several, uses this shape:
 
-- **Opening:** One or more prose paragraphs in the order of Describe your changes that alone explain the whole change.
+- **Opening:** One or more prose paragraphs in the order of Describe your changes that alone explain the whole change. A diagram goes here,
+  right after the paragraph it illustrates, never inside a bullet.
 - **Changes:** Hyphen bullets, sub-bullets indented two spaces. One change per bullet, imperative, with its reason when not obvious. Concise,
   but never truncated just to shorten lines.
 - **Groups:** Several areas? Group them under short plain-text headers named after the change's own areas (a module, a subsystem, a concern
