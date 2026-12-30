@@ -34,6 +34,13 @@ This writes `AGENTS.md`, `CLAUDE.md`, and the skills for each agent. Commit them
 
 Add your own guidelines and skills, or replace the built-in ones, in your project's `.ai/` directory. Run `mix wings.sync` again to apply them.
 
+## Thanks
+
+Wings builds on the ideas and work of these projects:
+
+- [Laravel Boost](https://github.com/laravel/boost), the inspiration for Wings: guidelines and skills matched to the packages a project uses.
+- [Tidewave Phoenix](https://github.com/tidewave-ai/tidewave_phoenix), the MCP server Wings connects your agents to when your Phoenix project has it installed, so they can work with the running app.
+
 ## License
 
 Wings is open-source software licensed under the [MIT license](LICENSE).
