@@ -15,7 +15,8 @@ defmodule Wings.MixProject do
       package: package(),
       name: "Wings",
       source_url: @source_url,
-      docs: docs()
+      docs: docs(),
+      dialyzer: dialyzer()
     ]
   end
 
@@ -33,6 +34,7 @@ defmodule Wings.MixProject do
 
       # Development
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
+      {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
       {:ex_doc, "~> 0.40", only: :dev, runtime: false},
       {:styler, "~> 1.12", only: [:dev, :test], runtime: false}
     ]
@@ -50,6 +52,17 @@ defmodule Wings.MixProject do
         "Author on GitHub" => "https://github.com/muzhawir",
         "Author on Hex" => "https://hex.pm/users/muzhawir"
       }
+    ]
+  end
+
+  defp dialyzer do
+    [
+      # Mix is not a runtime dependency, but the Mix tasks call it.
+      plt_add_apps: [:mix],
+      # One directory, so that CI can cache every PLT.
+      plt_core_path: "_build/plts",
+      plt_local_path: "_build/plts",
+      flags: [:unmatched_returns, :extra_return, :missing_return]
     ]
   end
 
