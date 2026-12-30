@@ -3,7 +3,7 @@ name: explain
 description: Explain code, a flow, logic, or a concept in plain language, broken down step by step, with a Mermaid diagram when it helps. Use when the user asks how or why something works, wants to understand a file, function, error, or concept, or says they are confused.
 license: MIT
 metadata:
-    version: "0.0.1"
+    version: "0.5.0"
     author: "https://github.com/muzhawir"
     updated-at: "2026-12-30"
 ---
@@ -47,11 +47,13 @@ words they use, what they already got right, where they stopped.
   because Z." Do this only for a mistake people really make here.
 - **Leave out what does not help the answer:** side facts, history, alternatives nobody asked about.
 - **Point at the code** with `file:line`, and quote only the lines being discussed, next to the text about them.
-- **Plain words, short sentences.** Keep the technical terms the reader will meet in code and docs. Never write "simply", "just", or
-  "obviously".
+- **Call things by their real name.** Use the term the official docs use ("module attribute"), never only a description of it ("a value used in
+  several places"). When this reader may not know the term, add a short explanation after it; the term itself always stays.
+- **Plain words, short sentences** for everything around the terms. Never write "simply", "just", or "obviously".
 - **An analogy only when it fits closely**, and say where it stops being true.
-- **Language.** Reply in English by default; when the user asks for or writes in another language, reply in that one. Code and technical terms
-  keep their original names.
+- **Language.** Reply in English by default; when the user asks for or writes in another language, reply in that one. Never translate technical
+  terms: keep them in English, in italics (in Indonesian: "_function_", not "fungsi"), in headings and tables too. Names from the code stay in
+  backticks.
 
 ## Match the size to the question
 

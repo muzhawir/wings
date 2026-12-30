@@ -48,6 +48,9 @@ with working developers reading real code. An effect found there is a good reaso
 Judgment, open to change when use shows otherwise: answer first, the example before the general rule, plain words, the analogy rule,
 `file:line` references, the limit of about eight boxes, and the table that matches size to question.
 
+From use: call things by their real name, and never translate technical terms. A reader who knew the terms found descriptions and translations
+in their place harder to follow.
+
 Reading the real code and changing nothing are safety rules, not teaching rules.
 
 ## Studies
