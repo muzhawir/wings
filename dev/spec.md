@@ -464,7 +464,7 @@ priv/ai/
   elixir/
     guidelines/engineering-principles.md
     skills/commit/SKILL.md
-    skills/squash-commit/SKILL.md
+    skills/commit-squash/SKILL.md
   phoenix/
     guidelines/core.md.eex        untuk semua versi
     guidelines/1.8.md.eex         hanya untuk Phoenix 1.8.x
@@ -476,7 +476,7 @@ priv/ai/
 
 File guideline yang namanya bukan versi selalu dipakai. Jika ada beberapa, `core` lebih dulu, lalu sisanya menurut abjad.
 
-Nama skill untuk package diawali topiknya, misalnya `phoenix-best-practices`. Skill umum seperti `commit` memakai nama pendek, karena user memanggilnya dengan `/commit`. Semua skill berakhir di satu folder yang sama, jadi namanya tidak boleh kembar.
+Nama skill diawali topiknya, misalnya `phoenix-best-practices`. Skill umum memakai nama pendek, karena user memanggilnya langsung, misalnya `/commit`. Skill turunannya memakai awalan yang sama, misalnya `/commit-squash`. Semua skill berakhir di satu folder yang sama, jadi namanya tidak boleh kembar.
 
 File `.md` dipakai apa adanya. File `.md.eex` boleh berisi kondisi, seperti Blade di Laravel:
 
