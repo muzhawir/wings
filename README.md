@@ -2,7 +2,8 @@
 
 Elixir/Phoenix guidelines and skills that give your AI coding agents wings.
 
-> Wings is in early development. The commands below describe the planned first release and do not work yet.
+> [!CAUTION]
+> Wings is in a very early stage and under heavy development. Do not use it in any project yet: `mix wings.sync` does not exist, and anything described here can change without notice.
 
 ## Introduction
 
