@@ -58,7 +58,9 @@ Dari tiga tempat, digabung dengan urutan ini:
 2. **Aturan wings.** Kita tulis sendiri untuk melengkapi hal yang belum dibahas aturan resmi.
 3. **Aturan kamu.** Kamu tulis di folder `.ai/` di proyekmu. Folder ini opsional.
 
-Aturan resmi Phoenix disertakan penuh di `AGENTS.md`, sama seperti yang dilakukan `phx.new`. Isinya sudah cukup panjang, sekitar 386 baris di Phoenix 1.8.19. Karena itu guideline buatan wings harus pendek, dan penjelasan panjang masuk ke skill.
+Aturan resmi Phoenix disertakan penuh di `AGENTS.md`, sama seperti yang dilakukan `phx.new`. Isinya sudah cukup panjang, sekitar 386 baris di Phoenix 1.8.19.
+
+Guideline wings yang paling besar adalah `engineering-principles`, sekitar 54 KB. Isinya sengaja lengkap, disusun untuk BEAM/OTP, dan menganggap setiap proyek sebagai sistem kritis. Akibatnya `AGENTS.md` di proyek `phx.new` berukuran sekitar 73 KB. Secara default, Codex hanya membaca **32 KiB** pertama, jadi wings menaikkan batas itu lewat `.codex/config.toml` (lihat bagian 8). Guideline lain harus pendek, dan penjelasan panjang masuk ke skill.
 
 ## 4. Aturan mana yang dipakai?
 
@@ -131,8 +133,9 @@ Aturan bawaan disimpan per package:
 ```
 priv/ai/
   elixir/
-    guidelines/core.md.eex
-    skills/elixir-testing/SKILL.md
+    guidelines/engineering-principles.md
+    skills/commit/SKILL.md
+    skills/squash-commit/SKILL.md
   phoenix/
     guidelines/core.md.eex        untuk semua versi
     guidelines/1.8.md.eex         hanya untuk Phoenix 1.8.x
@@ -142,7 +145,9 @@ priv/ai/
   credo/
 ```
 
-Nama skill diawali topiknya, misalnya `phoenix-best-practices`. Semua skill berakhir di satu folder yang sama, jadi namanya tidak boleh kembar.
+File guideline yang namanya bukan versi selalu dipakai. Jika ada beberapa, `core` lebih dulu, lalu sisanya menurut abjad.
+
+Nama skill untuk package diawali topiknya, misalnya `phoenix-best-practices`. Skill umum seperti `commit` memakai nama pendek, karena user memanggilnya dengan `/commit`. Semua skill berakhir di satu folder yang sama, jadi namanya tidak boleh kembar.
 
 File `.md` dipakai apa adanya. File `.md.eex` boleh berisi kondisi, seperti Blade di Laravel:
 
@@ -152,10 +157,12 @@ Gunakan `Ecto.Multi` untuk beberapa operasi database yang harus berhasil bersama
 <% end %>
 ```
 
+Blok kondisi harus diawali `<%=`. Dengan `<%`, isinya hilang dari hasil dan EEx hanya memberi peringatan, jadi sync harus menganggap peringatan itu sebagai error.
+
 Data yang tersedia di template:
 
 - `@packages`: package yang aktif beserta versinya. Jika versinya tidak diketahui, isinya `:unknown`.
-- `@usage_rules`: aturan resmi yang disertakan, supaya aturan wings tidak mengulanginya.
+- `@usage_rules`: aturan resmi yang disertakan, misalnya `"phoenix/elixir"`, supaya aturan wings tidak mengulanginya.
 
 Pembagian kode:
 
@@ -195,6 +202,23 @@ Pembagian kode:
 | Sudah ada bagian wings | Mengganti isi bagian itu |
 | Ada file, belum ada bagian wings | Menambahkannya di akhir |
 | Penanda wings rusak atau ganda | Berhenti dengan pesan error |
+
+### Menaikkan batas baca Codex
+
+Codex berhenti membaca `AGENTS.md` setelah 32 KiB, kecuali batasnya dinaikkan. Wings memakai `.codex/config.toml` di proyek:
+
+```toml
+project_doc_max_bytes = 131072
+```
+
+- File belum ada: wings membuatnya.
+- File sudah ada tetapi batasnya belum cukup: wings tidak mengubahnya dan menampilkan baris yang perlu ditambahkan, di atas semua judul `[tabel]`.
+- Codex hanya membaca file ini jika proyeknya dipercaya (*trusted*). Sync selalu mengingatkan hal ini saat `AGENTS.md` lebih besar dari 32 KiB.
+- Jika `AGENTS.md` melebihi 128 KiB, sync memberi peringatan.
+
+Claude Code membaca seluruh file, tetapi menampilkan peringatan jika ukurannya lebih dari 40.000 karakter pada context window 200K.
+
+### AGENTS.md buatan phx.new
 
 `phx.new` sudah menulis aturan resmi Phoenix ke `AGENTS.md`, di antara penanda `usage-rules`. Agar aturan tidak muncul dua kali:
 
@@ -246,7 +270,7 @@ Tidewave memungkinkan agent berinteraksi dengan aplikasi yang sedang berjalan: m
 **Jika Tidewave terpasang**, wings:
 
 - menambahkan guideline cara memakainya;
-- membuat `.mcp.json` untuk Claude Code dan `.codex/config.toml` untuk Codex, dengan alamat `http://localhost:4000/tidewave/mcp`.
+- mendaftarkan Tidewave di `.mcp.json` untuk Claude Code dan di `.codex/config.toml` untuk Codex, dengan alamat `http://localhost:4000/tidewave/mcp`.
 
 Jika salah satu file konfigurasi itu sudah ada, wings tidak mengubahnya dan hanya menampilkan baris yang perlu ditambahkan. `--check` juga tidak memeriksanya, karena port tiap developer bisa berbeda.
 
@@ -286,6 +310,5 @@ Belum dikerjakan di versi pertama:
 - agent selain Claude Code dan Codex
 - pemasangan otomatis dengan Igniter
 - aturan resmi dari package selain Phoenix
-- skill umum seperti `git-commit` dan `git-squash`
 
 Masih perlu diputuskan: guideline dan skill apa yang wajib ada untuk tiap package. Ini baru dibutuhkan di langkah 6.
