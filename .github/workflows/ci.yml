@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    # The ruleset of main can require these names, so they hold no version number.
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest version that mix.exs allows.
+          - name: Oldest Elixir
+            elixir: 1.15.8-otp-26
+            otp: 26.2.5.21
+          # The version used for development.
+          - name: Current Elixir
+            version-file: mise.toml
+            lint: true
+    env:
+      MIX_ENV: test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        with:
+          version-type: strict
+          version-file: ${{ matrix.version-file }}
+          elixir-version: ${{ matrix.elixir }}
+          otp-version: ${{ matrix.otp }}
+      - run: mix deps.get --check-locked
+      - run: mix compile --warnings-as-errors
+      - run: mix test
+      # The formatter and Credo can differ between Elixir versions, so one version decides.
+      - run: mix format --check-formatted
+        if: ${{ matrix.lint }}
+      - run: mix credo --strict
+        if: ${{ matrix.lint }}
+
+  dialyzer:
+    name: Dialyzer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      MIX_ENV: test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        with:
+          version-type: strict
+          version-file: mise.toml
+      - run: mix deps.get --check-locked
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: plt
+        with:
+          path: _build/plts
+          key: plt-${{ runner.os }}-${{ hashFiles('mise.toml') }}-${{ hashFiles('mix.lock') }}
+          restore-keys: plt-${{ runner.os }}-${{ hashFiles('mise.toml') }}-
+      - run: mix dialyzer --plt
+      # Saved before the analysis, so that a run that finds errors still keeps the slow part.
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: ${{ steps.plt.outputs.cache-hit != 'true' }}
+        with:
+          path: _build/plts
+          key: ${{ steps.plt.outputs.cache-primary-key }}
+      - run: mix dialyzer
