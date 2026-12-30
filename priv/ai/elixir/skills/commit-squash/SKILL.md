@@ -4,7 +4,7 @@ description: Summarize a branch's commit history into a single squash-merge comm
 disable-model-invocation: true
 license: MIT
 metadata:
-    version: "2.0.0"
+    version: "1.0.0"
     author: "https://github.com/muzhawir"
     reference: "https://docs.kernel.org/process/submitting-patches.html, https://docs.kernel.org/process/maintainer-tip.html"
     updated-at: "2026-12-30"
@@ -67,7 +67,8 @@ In the order and form of `commit`:
 
 ## Output
 
-Always in English. Return ONLY the message in one `txt` code block, with no commentary except the lines before the message that this file or
+Reply in English by default; when the user asks for or writes in another language, reply in that one. The squash message itself stays in
+English. Return ONLY the message in one `txt` code block, with no commentary except the lines before the message that this file or
 `commit` asks for. When the message holds a Mermaid fence, open and close that block with four backticks, or the inner fence ends it.
 
 The first line is the title and the rest, after the blank line, the description: two fields in GitHub's squash dialog, one squash commit

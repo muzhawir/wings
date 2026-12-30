@@ -465,6 +465,8 @@ priv/ai/
     guidelines/engineering-principles.md
     skills/commit/SKILL.md
     skills/commit-squash/SKILL.md
+    skills/explain/SKILL.md
+    skills/explain/references/evidence.md
   phoenix/
     guidelines/core.md.eex        untuk semua versi
     guidelines/1.8.md.eex         hanya untuk Phoenix 1.8.x
@@ -477,6 +479,12 @@ priv/ai/
 File guideline yang namanya bukan versi selalu dipakai. Jika ada beberapa, `core` lebih dulu, lalu sisanya menurut abjad.
 
 Nama skill diawali topiknya, misalnya `phoenix-best-practices`. Skill umum memakai nama pendek, karena user memanggilnya langsung, misalnya `/commit`. Skill turunannya memakai awalan yang sama, misalnya `/commit-squash`. Semua skill berakhir di satu folder yang sama, jadi namanya tidak boleh kembar.
+
+Tiap skill bawaan punya `version` dan `updated-at` di `metadata`, supaya terlihat seberapa sering isinya berubah. Versi ini milik skill itu sendiri, terpisah dari versi package wings. Draft dimulai dari `0.0.1`, dan `1.0.0` berarti sudah siap dipakai. Setiap perubahan isi menaikkan versinya:
+
+- **Angka terakhir**: perbaikan kalimat, aturannya tetap sama.
+- **Angka tengah**: aturan baru atau aturan yang berubah.
+- **Angka pertama**: cara memakainya berubah, misalnya nama atau argumennya.
 
 File `.md` dipakai apa adanya. File `.md.eex` boleh berisi kondisi, seperti Blade di Laravel:
 
@@ -579,7 +587,7 @@ Claude Code membaca seluruh file, tetapi menampilkan peringatan jika ukurannya l
 
 ### Menulis skill
 
-- Skill bawaan wings **disalin** ke proyek. Symlink ke `deps/` akan rusak di komputer lain, karena `deps/` tidak ikut di-commit.
+- Skill bawaan wings **disalin** ke proyek, beserta semua file di foldernya. Symlink ke `deps/` akan rusak di komputer lain, karena `deps/` tidak ikut di-commit.
 - Skill dari `.ai/` dibuat sebagai **symlink**, supaya hasil editmu langsung berlaku. Jika sistem tidak mendukung symlink, skill disalin. Sync dan `--check` menerima kedua bentuk di semua sistem, selama isi salinannya sama dengan yang akan ditulis sync. Dengan begitu, tim yang memakai sistem berbeda tidak saling mengubah hasilnya.
 - Skill di `.ai/` dengan nama yang sama menggantikan skill bawaan.
 - Skill salinan diberi tanda `managed-by: wings` di `metadata`. Wings hanya memperbarui atau menghapus skill bertanda itu dan symlink yang menunjuk ke `.ai/`.

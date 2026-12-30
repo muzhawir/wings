@@ -3,7 +3,7 @@ name: commit
 description: Write Git commit messages in the Linux kernel maintainer style and create the commits. Use when the user asks to create, draft, or improve a commit message. `/commit` makes one commit for the task; `/commit split` makes one commit per logical change.
 license: MIT
 metadata:
-    version: "2.0.0"
+    version: "1.0.0"
     author: "https://github.com/muzhawir"
     reference: "https://docs.kernel.org/process/submitting-patches.html, https://docs.kernel.org/process/maintainer-tip.html"
     updated-at: "2026-12-30"
@@ -312,7 +312,8 @@ Co-Authored-By: Jane Doe <jane@example.com>
 
 ## Output
 
-Always in English. When drafting, return ONLY the raw commit message: no commentary, no wrapping markdown tags. When committing, report each
+Reply in English by default; when the user asks for or writes in another language, reply in that one. The commit message itself stays in
+English. When drafting, return ONLY the raw commit message: no commentary, no wrapping markdown tags. When committing, report each
 commit's hash and subject (and, in split mode, the tree check). The one exception: when the diff holds a problem the message must not hide (a
 secret or personal data, unrelated changes staged together, a claim the diff does not support) or these rules require telling the user
 something, say so in one line before the message.
