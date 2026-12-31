@@ -455,7 +455,8 @@ Skill dipilih dengan cara yang sama seperti guideline: dari package yang ada di 
 | `commit` | Elixir | Menulis pesan commit dengan gaya kernel Linux dan membuat commit-nya | Sudah ada |
 | `commit-squash` | Elixir | Meringkas satu branch menjadi satu pesan squash-merge | Sudah ada |
 | `explain` | Elixir | Menjelaskan kode, alur, atau konsep dengan bahasa sederhana | Sudah ada |
-| `phoenix-best-practices` | Phoenix | Panduan menulis kode Phoenix | Belum ditulis |
+| `review-anti-patterns` | Elixir | Meninjau kode Elixir terhadap katalog anti-pattern dan memperbaiki temuan dari perubahan task | Sudah ada |
+| `phoenix-best-practices` | Phoenix | Panduan menulis kode Phoenix | Sudah ada |
 
 Skill untuk package lain belum ditentukan. Lihat [Yang masih perlu diputuskan](#yang-masih-perlu-diputuskan).
 
@@ -714,16 +715,29 @@ priv/ai/
     skills/commit-squash/SKILL.md
     skills/explain/SKILL.md
     skills/explain/references/evidence.md
+    skills/review-anti-patterns/SKILL.md
+    skills/review-anti-patterns/references/code.md
+    skills/review-anti-patterns/references/design.md
+    skills/review-anti-patterns/references/process.md
+    skills/review-anti-patterns/references/macro.md
+    skills/review-anti-patterns/references/LICENSE
   phoenix/
     guidelines/core.md.eex        untuk semua versi
     guidelines/1.8.md.eex         hanya untuk Phoenix 1.8.x
     skills/phoenix-best-practices/SKILL.md
+    skills/phoenix-best-practices/references/web.md
+    skills/phoenix-best-practices/references/contexts.md
+    skills/phoenix-best-practices/references/security.md
+    skills/phoenix-best-practices/references/realtime.md
+    skills/phoenix-best-practices/references/testing.md
+    skills/phoenix-best-practices/references/operations.md
+    skills/phoenix-best-practices/references/LICENSE
   phoenix_live_view/
   ecto/
   credo/
 ```
 
-Sekarang baru folder `elixir` yang ada. Folder lain menunjukkan susunan yang direncanakan.
+Folder `elixir` dan `phoenix` sudah ada; guideline Phoenix dan folder lain menunjukkan susunan yang direncanakan.
 
 ### Penamaan
 
