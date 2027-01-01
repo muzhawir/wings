@@ -1,12 +1,12 @@
 ---
-name: commit
-description: Write Git commit messages in the Linux kernel maintainer style and create the commits. Use when the user asks to create, draft, or improve a commit message. `/commit` makes one commit for the task; `/commit split` makes one commit per logical change.
+name: git-commit
+description: Write Git commit messages in the Linux kernel maintainer style and create the commits. Use when the user asks to commit, or to create, draft, or improve a commit message. `/git-commit` makes one commit for the task; `/git-commit atomic` makes atomic commits, one per logical change.
 license: MIT
 metadata:
-    version: "1.0.0"
+    version: "2.0.0"
     author: "https://github.com/muzhawir"
     reference: "https://docs.kernel.org/process/submitting-patches.html, https://docs.kernel.org/process/maintainer-tip.html"
-    updated-at: "2026-12-30"
+    updated-at: "2027-01-01"
 ---
 
 # Commit Message Rules
@@ -19,12 +19,13 @@ ones below.
 
 ## Deliberate deviations
 
-Pull requests (merge requests on GitLab) are squash-merged into the default branch. Therefore:
+Pull requests (merge requests on GitLab) are squash-merged into the default branch, with their title and description as the commit message.
+Therefore:
 
 - **Body width:** 120 columns instead of 75.
-- **One commit per task by default**, against "Separate your changes": only the squash message (`/commit-squash`) reaches the default branch,
-  and branch commits are its source material. `/commit split` follows the kernel's rule.
-- **Split commits are not built one by one**, against the rule that the kernel builds and runs after each patch: only the squash message's
+- **One commit per task by default**, against "Separate your changes": only the pull request's message (`/git-pull-request`) reaches the
+  default branch, and branch commits are its source material. `/git-commit atomic` follows the kernel's rule.
+- **Atomic commits are not built one by one**, against the rule that the kernel builds and runs after each patch: only the squash message's
   commit reaches the default branch, where `git bisect` runs.
 - **Platform tags:** where GitHub or GitLab acts on a tag, use the form it recognizes (see Platform); every other tag keeps its kernel form.
   `Co-Authored-By:`, placed last, therefore replaces `Co-developed-by:`.
@@ -58,10 +59,10 @@ column.
 Pick the mode from the arguments:
 
 - **Single** (default: no argument, or a request for one commit): one commit holding every change of the task.
-- **Split** (`split`, or a request for one commit per logical change): one commit per logical change.
+- **Atomic** (`atomic`, or a request for atomic commits or to split the work): one commit per logical change.
 
-One message for a whole branch, to squash-merge it, is the job of the `commit-squash` skill, which builds on this one: point the user to
-`/commit-squash`.
+One message for a whole branch, as the title and description of its pull request, is the job of the `git-pull-request` skill, which builds on
+this one.
 
 In both modes, commit only the task's files: never fold in the user's unfinished work, another session's files, or anything the task does not
 concern. Stage by path, never with `git add -A` or `git add .` while the tree holds such files.
@@ -86,7 +87,7 @@ How to write them:
 - **Self-contained.** It makes sense to a competent reader who has long forgotten the discussion, and explains **why** the change was made. A
   link supplements the explanation, never replaces it: summarize its relevant points.
 - **Permanent content only.** Leave out what matters only today (the prompting chat or request, test results, earlier drafts or versions);
-  notes for reviewers belong in the pull request.
+  notes for reviewers belong in a comment on the pull request.
 - **Succinct as well as descriptive.** A description that grows long is a sign that the change should be split.
 
 ### References in the text
@@ -109,7 +110,7 @@ improvement are two, and so are an API update and the code that starts using it.
 - One logical change: the ordinary body (see Describe your changes).
 - Several: the multi-change body (see Multi-change body), with a subject that covers every core change (see Subject line).
 
-### Split mode
+### Atomic mode
 
 Split the finished work along the files and hunks as they stand; never edit code to make a split possible.
 
@@ -155,7 +156,7 @@ Tags
 - Unique: the summary phrase identifies the change for good. No two commits share one.
 - It covers every core change: every breaking change, the main purpose, and every other user-visible change (tiers 1–3 of the multi-change
   body). Name the purpose they share; name the parts ("x and y") only when they share none. Never name one core change and leave out another.
-  When no subject within the limit can cover them, the changes are probably unrelated: suggest `/commit split`.
+  When no subject within the limit can cover them, the changes are probably unrelated: suggest `/git-commit atomic`.
 
 ### Explanation body
 
@@ -192,7 +193,7 @@ sequenceDiagram
 
 ### Multi-change body
 
-A single-mode commit of several changes, and every `/commit-squash` message that covers several, uses this shape:
+A single-mode commit of several changes, and every `/git-pull-request` description that covers several, uses this shape:
 
 - **Opening:** One or more prose paragraphs in the order of Describe your changes that alone explain the whole change. A diagram goes here,
   right after the paragraph it illustrates, never inside a bullet.
@@ -221,9 +222,9 @@ After a blank line at the end of the message, one per line, never wrapped, in th
    Never `Fixes: #<N>`: platforms read it as a closing keyword, and the two meanings would mix.
 2. `Reported-by:` for whoever found the bug, never for a feature request, followed directly by the `Closes:` of the report, or its `Link:`
    when the change fixes only part of it, unless the report is not on the web.
-3. `Closes:` in the platform's form, one per issue of this repository that the change fully resolves. It is also the record `/commit-squash`
-   collects. An issue only partly addressed, or one of another repository, gets `Link: <issue url>`: `Closes:` with `owner/repo#N` would close
-   it there. Never point a tag to a private tracker or an invalid URL.
+3. `Closes:` in the platform's form, one per issue of this repository that the change fully resolves. It is also the record
+   `/git-pull-request` collects. An issue only partly addressed, or one of another repository, gets `Link: <issue url>`: `Closes:` with
+   `owner/repo#N` would close it there. Never point a tag to a private tracker or an invalid URL.
 4. `Originally-by:` for the author of an earlier version that the change is based on.
 5. `Suggested-by:` for whoever had the idea.
 6. `Tested-by:` for whoever tested the change successfully.
@@ -314,6 +315,6 @@ Co-Authored-By: Jane Doe <jane@example.com>
 
 Reply in English by default; when the user asks for or writes in another language, reply in that one. The commit message itself stays in
 English. When drafting, return ONLY the raw commit message: no commentary, no wrapping markdown tags. When committing, report each
-commit's hash and subject (and, in split mode, the tree check). The one exception: when the diff holds a problem the message must not hide (a
+commit's hash and subject (and, in atomic mode, the tree check). The one exception: when the diff holds a problem the message must not hide (a
 secret or personal data, unrelated changes staged together, a claim the diff does not support) or these rules require telling the user
 something, say so in one line before the message.
