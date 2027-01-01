@@ -3,7 +3,7 @@ name: git-pull-request
 description: Create or update a GitHub pull request or GitLab merge request with `gh` or `glab`, distilling all commits of the branch into one title and description in the Linux kernel maintainer style, ready to become the squash commit on the default branch. Use when the user asks to open, create, draft, update, or merge a pull request (PR) or merge request (MR), or to squash a branch into one message.
 license: MIT
 metadata:
-    version: "2.4.0"
+    version: "2.5.0"
     author: "https://github.com/muzhawir"
     reference: "https://docs.kernel.org/process/submitting-patches.html, https://docs.kernel.org/process/maintainer-tip.html"
     updated-at: "2027-01-01"
@@ -21,7 +21,7 @@ only commit, which the button takes over unchanged.
 
 You **must** first read the `git-commit` skill (`../git-commit/SKILL.md`) and follow all of its message rules, including its deliberate
 deviations and its Platform table. This file adds only what is specific to a branch and its pull request. A project that merges without
-squashing gets the same pull request; only the squash settings below do not apply.
+squashing gets the same pull request.
 
 - `<base>` is the branch the pull request targets: the default branch of the receiving repository, unless the user names another.
 - `<remote>` is the remote of that repository: `origin`, or `upstream` in a fork.
@@ -51,6 +51,58 @@ the user asks for that as well (see Merge). Asked only for the message? Push and
 4. **Nothing secret.** Look through `git diff <remote>/<base>...HEAD` for secrets and personal data. Found any? Stop before the push and tell
    the user. This skill does not publish the commits of `<branch>`, so a secret that a later commit removed stays on this machine, unless the
    user pushed the branch.
+5. **Squash setting.** Find out what the merge button will do with the message, and show the notice when it would change it (see Squash
+   setting). This comes before the push, so that the user can still decide.
+
+## Squash setting
+
+Everybody configures a repository differently. The pull request works with every setting, but only one lets the button keep the message as it
+is. Read it, which needs no admin rights on GitHub:
+
+```sh
+gh api graphql -F owner='{owner}' -F name='{repo}' -f query='query($owner:String!,$name:String!){repository(owner:$owner,name:$name)
+  {squashMergeAllowed squashMergeCommitMessage viewerCanAdminister}}' --jq '.data.repository'
+```
+
+On GitLab, read `squash_commit_template` from `glab api projects/:id`.
+
+| Setting                                                        | What the button writes without any change (the fallback)                       | Notice |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------ |
+| GitHub `COMMIT_MESSAGES`, the default of every new repository  | the message as written, 120 columns                                            | no     |
+| GitHub, squash merging not allowed                             | a merge commit or rebase, which keeps the single commit and its message        | no     |
+| GitHub `PR_BODY`                                               | the description, wrapped at 72 columns; long tags are split                    | yes    |
+| GitHub `BLANK`                                                 | the title only; the text stays on the page of the pull request                 | yes    |
+| GitLab, template is `%{first_multiline_commit}`                | the message as written, 120 columns                                            | no     |
+| GitLab, empty or another template                              | the title only, or what the template says                                      | yes    |
+
+Show the notice in the language of the user, filled in for this repository, as a block of its own that nobody can overlook:
+
+```markdown
+---
+
+> ### IMPORTANT: one setting changes how your commit looks
+>
+> **Now:** the merge button writes <what the button writes>.
+>
+> **Recommended:** open <https://github.com/OWNER/REPO/settings>, go to **Pull Requests > Allow squash merging > Default commit message**, and
+> choose **Pull request title and commit details**. The commit then keeps the full message, 120 columns wide.
+>
+> **Rather not?** Nothing breaks. The pull request is opened as usual, and the button keeps writing what it writes now.
+
+---
+```
+
+On GitLab the setting is **Settings > Merge requests > Squash commit message template**, with `%{first_multiline_commit}` as its value.
+
+- **First pull request of this skill in the repository**, when `gh pr list --state all --limit 100 --json headRefName` shows none from a `pr/`
+  branch: show the notice and wait for the answer. The user changes the setting, or says to go on. Read the setting again when they say they
+  changed it.
+- **Later ones:** do not ask again. Go on with the fallback and repeat it as one line in the report.
+- **The user cannot change it** (`viewerCanAdminister` is false), **or nobody can answer:** do not wait. Go on with the fallback, and show the
+  notice in the report, for a maintainer.
+- Never change the setting yourself unless the user asks: it affects everyone in the repository. Never treat the fallback as an error, and
+  never work around it with another branch, a changed message, or a merge of your own.
+- Offer one way to keep the full message without the setting: the user asks you to merge (see Merge).
 
 ## Gather
 
@@ -149,18 +201,6 @@ Keep the files below outside the repository.
 - Read the result back (`gh pr view <N> --json url,title,body,commits,assignees,labels`, `glab mr view <N> --output json`) and compare it with
   what you wrote. It holds exactly one commit.
 
-### Squash settings
-
-The button takes over the message of the single commit only with the right setting. Check after creating:
-
-- **GitHub:** `gh api repos/{owner}/{repo} --jq .squash_merge_commit_message` must print `COMMIT_MESSAGES`, which is the default ("Default
-  message", or "Pull request title and commit details", in the settings). `PR_BODY` wraps the description to 72 columns and splits long tags,
-  and `BLANK` drops the message.
-- **GitLab:** `glab api projects/:id` must show `%{first_multiline_commit}` as the `squash_commit_template`. Empty means the title only.
-
-Different, or not visible to this account? Tell the user what to set and what the button does until then. Changing it affects everyone in the
-repository, so do it only when the user asks.
-
 ## Merge
 
 Usually the user merges with the button. Do it yourself only when they ask. It cannot be undone on a shared branch, so check first:
@@ -186,8 +226,9 @@ Reply in English by default; when the user asks for or writes in another languag
 English.
 
 After creating or updating, report the URL, whether it was created or updated, the title, the assignee, the labels, and whatever these rules
-ask you to report. When the setting is right, say that the button needs no editing. Say also that later commits on `<branch>`, and edits of the
-description on the web, reach the commit only when the user asks you to update the pull request. After merging, report the commit on `<base>`.
+ask you to report. Say what the merge button will write: the message as it is, or the fallback (see Squash setting). Say also that later commits
+on `<branch>`, and edits of the description on the web, reach the commit only when the user asks you to update the pull request. After merging,
+report the commit on `<base>`.
 
 When only the message is wanted, or the tool cannot be used, return the title in one `txt` code block and the description in another. When the
 description holds a Mermaid fence, open and close its block with four backticks, or the inner fence ends it.

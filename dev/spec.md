@@ -761,6 +761,8 @@ Folder `elixir`, `phoenix`, dan `ecto` sudah ada; guideline Phoenix dan folder l
 
 **Skill.** Nama skill diawali topiknya, misalnya `phoenix-best-practices`. Semua skill soal Git diawali `git-`, misalnya `git-commit` dan `git-pull-request`. Skill umum lain memakai nama pendek, karena user memanggilnya langsung, misalnya `/explain`. Semua skill berakhir di satu folder yang sama, jadi namanya tidak boleh kembar.
 
+**Skill yang butuh setting di luar proyek.** Setting tiap developer berbeda, jadi skill memeriksanya sebelum mengubah apa pun. Jika belum cocok, skill menampilkan pemberitahuan yang mencolok berisi keadaan sekarang, setting yang disarankan, dan akibatnya jika dibiarkan. Skill tetap berjalan dengan perilaku default jika developer tidak mengikutinya, dan tidak pernah mengubah setting itu sendiri. Contohnya setting squash di `git-pull-request`.
+
 **Skill yang hanya boleh dipanggil user.** Tiap agent punya pengaturan sendiri, jadi keduanya harus ditulis. Untuk Claude Code, tulis `disable-model-invocation: true` di `SKILL.md`. Untuk Codex, tulis `policy.allow_implicit_invocation: false` di `agents/openai.yaml`. Saat ini belum ada skill bawaan yang memakainya.
 
 ### Versi skill
