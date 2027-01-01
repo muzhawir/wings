@@ -3,7 +3,7 @@ name: git-pull-request
 description: Create or update a GitHub pull request or GitLab merge request with `gh` or `glab`, distilling all commits of the branch into one title and description in the Linux kernel maintainer style, ready to become the squash commit on the default branch. Use when the user asks to open, create, draft, update, or squash-merge a pull request (PR) or merge request (MR), or to squash a branch into one message.
 license: MIT
 metadata:
-    version: "2.2.0"
+    version: "2.3.0"
     author: "https://github.com/muzhawir"
     reference: "https://docs.kernel.org/process/submitting-patches.html, https://docs.kernel.org/process/maintainer-tip.html"
     updated-at: "2027-01-01"
@@ -129,8 +129,16 @@ These decide which message the platform's own merge button uses, and by default 
 Different, or not visible to this account? Tell the user what to set and that, until then, the button uses another message. Changing it
 affects everyone in the repository, so do it only when the user asks.
 
-Even with the right settings, GitHub's button wraps the description to 72 columns and does not indent continued bullets. Tell the user that
-the commit gets its 120 columns only when they ask you to merge (see Merge).
+### Which way to merge
+
+The merge button does not write the same commit as you do (see Merge). Look at the final description and recommend one way, with the reason:
+
+- **The button is fine** on GitHub, with the right settings, when the description holds only paragraphs, bullets, and short tags. The commit
+  is readable, but 72 columns wide and without the indent of continued bullets.
+- **Ask the agent to merge** on GitHub when a tag or a line inside a code fence, Mermaid included, is longer than 72 characters. The button
+  splits such a tag over two lines, and Git no longer reads it as a tag; it may break a diagram in the same way.
+- **Ask the agent to merge** on GitLab, or when the settings are not right. GitLab's template inserts the description as it is, with every
+  paragraph on one long line.
 
 ## Merge
 
@@ -161,9 +169,9 @@ Keep the branch unless the user asks to delete it. Then `git fetch <remote>` and
 Reply in English by default; when the user asks for or writes in another language, reply in that one. The title and description stay in
 English.
 
-After creating or updating, report the URL, whether it was created or updated, the title, the assignee, the labels, and whatever these rules
-ask you to report. New commits make the description out of date: say that it needs an update before the merge. After merging, report the
-commit on `<base>`.
+After creating or updating, report the URL, whether it was created or updated, the title, the assignee, the labels, which way to merge, and
+whatever these rules ask you to report. New commits make the description out of date: say that it needs an update before the merge. After
+merging, report the commit on `<base>`.
 
 When only the message is wanted, or the tool cannot be used, return the title in one `txt` code block and the description in another. When the
 description holds a Mermaid fence, open and close its block with four backticks, or the inner fence ends it.
