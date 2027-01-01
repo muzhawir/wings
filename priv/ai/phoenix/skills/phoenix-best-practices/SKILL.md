@@ -1,12 +1,12 @@
 ---
 name: phoenix-best-practices
-description: Guide Phoenix web development with the official Phoenix guides: request lifecycle, plugs, routing, controllers, components, JSON APIs, contexts, security and scopes, channels and Presence, testing, assets, and telemetry. Use when writing or changing Phoenix code or tests, or when the user asks how Phoenix code should be structured.
+description: Guide Phoenix web development with the official Phoenix guides, covering request lifecycle, plugs, routing, controllers, components, JSON APIs, contexts, security and scopes, channels and Presence, testing, assets, and telemetry. Use when writing or changing Phoenix code or tests, or when the user asks how Phoenix code should be structured.
 license: MIT
 metadata:
-    version: "0.0.1"
+    version: "0.1.0"
     author: "https://github.com/muzhawir"
     reference: "https://github.com/phoenixframework/phoenix/blob/v1.8.19/guides, https://phoenix.hexdocs.pm/llms.txt"
-    updated-at: "2026-12-31"
+    updated-at: "2027-01-01"
 ---
 
 # Phoenix best practices
@@ -16,7 +16,8 @@ installed Phoenix package's own usage rules (if present) are already included in
 deeper guidance from the guides. When the project uses a different Phoenix version, the installed package's usage
 rules and `mix help` take precedence.
 
-The references adapt the Phoenix v1.8.19 guides (Copyright (c) 2014 Chris McCord, MIT; see `references/LICENSE`).
+The references adapt the Phoenix v1.8.19 guides (Copyright (c) 2014 Chris McCord, MIT; see `references/LICENSE`), except
+`references/principles.md`, which holds wings' own rules.
 
 ## Workflow
 
@@ -34,6 +35,11 @@ The references adapt the Phoenix v1.8.19 guides (Copyright (c) 2014 Chris McCord
 ## Index
 
 Read the reference named in the heading before writing or changing code in that area.
+
+### Engineering principles in Phoenix — `references/principles.md`
+
+Read this one for every change: authorization in each callback, `mount/3` running twice, what PubSub does not promise, names the
+compiler does not see, and what `mix precommit` covers.
 
 ### Web layer — `references/web.md`
 

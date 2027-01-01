@@ -118,8 +118,8 @@ Package: elixir, phoenix 1.8.19, phoenix_live_view 1.2.0, ecto 3.13.0
 
 * membuat    CLAUDE.md
 * mengubah   AGENTS.md
-* membuat    .agents/skills/commit/SKILL.md
-* membuat    .claude/skills/commit/SKILL.md
+* membuat    .agents/skills/git-commit/SKILL.md
+* membuat    .claude/skills/git-commit/SKILL.md
 * membuat    .codex/config.toml
 
 Catatan: AGENTS.md lebih besar dari 32 KiB. Codex hanya membacanya penuh jika proyek ini dipercaya (trusted).
@@ -431,11 +431,11 @@ Guideline memenuhi context di setiap sesi, jadi isinya harus pendek. Penjelasan 
 
 | Bagian `AGENTS.md` di proyek `phx.new` | Ukuran |
 |---|---|
-| `engineering-principles` | sekitar 54 KB |
+| `engineering-principles` | sekitar 21 KB |
 | Aturan resmi Phoenix 1.8.19 | sekitar 19 KB, 386 baris |
-| Total | sekitar 73 KB |
+| Total | sekitar 40 KB |
 
-`engineering-principles` adalah pengecualian. Isinya sengaja lengkap, disusun untuk BEAM/OTP, dan menganggap setiap proyek sebagai sistem kritis.
+`engineering-principles` ditulis seperti [konstitusi Claude](https://www.anthropic.com/constitution): prosa yang menjelaskan nilai dan alasannya, ditambah sedikit batasan keras yang tidak boleh dilanggar. Isinya hanya prinsip Elixir dan Erlang/OTP, tanpa contoh kode dan tanpa daftar aturan rinci. Aturan rinci dan contoh kode ada di skill `elixir-best-practices`, `elixir-security`, dan `elixir-performance`, sedangkan aturan khusus Ecto dan Phoenix ada di skill package-nya. Guideline ini menyebut kapan skill itu wajib dibaca.
 
 Tiap agent menangani file besar dengan cara berbeda:
 
@@ -444,7 +444,7 @@ Tiap agent menangani file besar dengan cara berbeda:
 
 ## Skill
 
-[Skill](https://agentskills.io/home) adalah folder berisi `SKILL.md`, yaitu panduan untuk satu jenis pekerjaan. Di awal sesi, agent hanya membaca nama dan deskripsinya. Isinya baru dibaca saat pekerjaannya cocok, atau saat kamu memanggilnya langsung, misalnya `/commit` di Claude Code.
+[Skill](https://agentskills.io/home) adalah folder berisi `SKILL.md`, yaitu panduan untuk satu jenis pekerjaan. Di awal sesi, agent hanya membaca nama dan deskripsinya; Codex 0.176.0 ke atas secara default hanya membaca namanya. Isinya baru dibaca saat pekerjaannya cocok, atau saat kamu memanggilnya langsung, misalnya `/git-commit` di Claude Code.
 
 Skill dipilih dengan cara yang sama seperti guideline: dari package yang ada di `mix.exs`. Skill di folder `elixir` dipasang di semua proyek.
 
@@ -452,10 +452,14 @@ Skill dipilih dengan cara yang sama seperti guideline: dari package yang ada di 
 
 | Skill | Package | Kegunaan | Keadaan sekarang |
 |---|---|---|---|
-| `commit` | Elixir | Menulis pesan commit dengan gaya kernel Linux dan membuat commit-nya | Sudah ada |
-| `commit-squash` | Elixir | Meringkas satu branch menjadi satu pesan squash-merge | Sudah ada |
+| `git-commit` | Elixir | Menulis pesan commit dengan gaya kernel Linux dan membuat commit-nya | Sudah ada |
+| `git-pull-request` | Elixir | Membuat atau memperbarui PR/MR lewat `gh` atau `glab`, dengan judul dan deskripsi yang siap menjadi pesan squash-merge | Sudah ada |
 | `explain` | Elixir | Menjelaskan kode, alur, atau konsep dengan bahasa sederhana | Sudah ada |
 | `review-anti-patterns` | Elixir | Meninjau kode Elixir terhadap katalog anti-pattern dan memperbaiki temuan dari perubahan task | Sudah ada |
+| `elixir-best-practices` | Elixir | Aturan rinci di balik `engineering-principles`: OTP, penulisan kode, data, tes, dan rilis | Sudah ada |
+| `elixir-security` | Elixir | Aturan keamanan: input, izin akses, data rahasia, dan kode pihak ketiga | Sudah ada |
+| `elixir-performance` | Elixir | Aturan performa: batas, biaya kode, pengukuran, dan cache | Sudah ada |
+| `ecto-best-practices` | Ecto | Aturan query, constraint, transaksi, migration, dan tes database | Sudah ada |
 | `phoenix-best-practices` | Phoenix | Panduan menulis kode Phoenix | Sudah ada |
 
 Skill untuk package lain belum ditentukan. Lihat [Yang masih perlu diputuskan](#yang-masih-perlu-diputuskan).
@@ -480,7 +484,7 @@ description: Langkah merilis aplikasi ke server. Pakai saat user meminta deploy 
 2. ...
 ```
 
-`name` dan `description` wajib ada, dan `name` harus sama dengan nama foldernya. Dari `description` agent tahu kapan skill itu dipakai, jadi tulis juga kegunaan dan saat memakainya. Folder skill boleh berisi file lain, misalnya `references/`. Format lengkapnya ada di [spesifikasi Agent Skills](https://agentskills.io/specification).
+`name` dan `description` wajib ada, dan `name` harus sama dengan nama foldernya. Jangan menulis titik dua yang diikuti spasi di `description` tanpa tanda kutip, karena YAML-nya menjadi tidak sah. Dari `description` agent tahu kapan skill itu dipakai, jadi tulis juga kegunaan dan saat memakainya. Folder skill boleh berisi file lain, misalnya `references/`. Format lengkapnya ada di [spesifikasi Agent Skills](https://agentskills.io/specification).
 
 Skill dari `.ai/` dipasang sebagai symlink, jadi hasil editmu langsung berlaku tanpa sync ulang.
 
@@ -488,10 +492,10 @@ Skill dari `.ai/` dipasang sebagai symlink, jadi hasil editmu langsung berlaku t
 
 Skill bawaan diganti dengan membuat skill bernama sama di `.ai/`. Berbeda dengan guideline, yang dibandingkan adalah nama skill, bukan path-nya.
 
-Contoh, untuk mengganti skill `commit` milik wings:
+Contoh, untuk mengganti skill `git-commit` milik wings:
 
 ```
-.ai/project/skills/commit/SKILL.md
+.ai/project/skills/git-commit/SKILL.md
 ```
 
 ## Membaca dokumentasi
@@ -711,8 +715,8 @@ Aturan bawaan disimpan per package:
 priv/ai/
   elixir/
     guidelines/engineering-principles.md
-    skills/commit/SKILL.md
-    skills/commit-squash/SKILL.md
+    skills/git-commit/SKILL.md
+    skills/git-pull-request/SKILL.md
     skills/explain/SKILL.md
     skills/explain/references/evidence.md
     skills/review-anti-patterns/SKILL.md
@@ -721,10 +725,20 @@ priv/ai/
     skills/review-anti-patterns/references/process.md
     skills/review-anti-patterns/references/macro.md
     skills/review-anti-patterns/references/LICENSE
+    skills/elixir-best-practices/SKILL.md
+    skills/elixir-best-practices/references/planning.md
+    skills/elixir-best-practices/references/otp.md
+    skills/elixir-best-practices/references/code.md
+    skills/elixir-best-practices/references/data.md
+    skills/elixir-best-practices/references/testing.md
+    skills/elixir-best-practices/references/operations.md
+    skills/elixir-security/SKILL.md
+    skills/elixir-performance/SKILL.md
   phoenix/
     guidelines/core.md.eex        untuk semua versi
     guidelines/1.8.md.eex         hanya untuk Phoenix 1.8.x
     skills/phoenix-best-practices/SKILL.md
+    skills/phoenix-best-practices/references/principles.md
     skills/phoenix-best-practices/references/web.md
     skills/phoenix-best-practices/references/contexts.md
     skills/phoenix-best-practices/references/security.md
@@ -734,16 +748,19 @@ priv/ai/
     skills/phoenix-best-practices/references/LICENSE
   phoenix_live_view/
   ecto/
+    skills/ecto-best-practices/SKILL.md
   credo/
 ```
 
-Folder `elixir` dan `phoenix` sudah ada; guideline Phoenix dan folder lain menunjukkan susunan yang direncanakan.
+Folder `elixir`, `phoenix`, dan `ecto` sudah ada; guideline Phoenix dan folder lain menunjukkan susunan yang direncanakan.
 
 ### Penamaan
 
 **Guideline.** File yang namanya bukan versi selalu dipakai. File yang namanya versi, misalnya `1.8.md.eex`, hanya dipakai jika versi package cocok.
 
-**Skill.** Nama skill diawali topiknya, misalnya `phoenix-best-practices`. Skill umum memakai nama pendek, karena user memanggilnya langsung, misalnya `/commit`. Skill turunannya memakai awalan yang sama, misalnya `/commit-squash`. Semua skill berakhir di satu folder yang sama, jadi namanya tidak boleh kembar.
+**Skill.** Nama skill diawali topiknya, misalnya `phoenix-best-practices`. Semua skill soal Git diawali `git-`, misalnya `git-commit` dan `git-pull-request`. Skill umum lain memakai nama pendek, karena user memanggilnya langsung, misalnya `/explain`. Semua skill berakhir di satu folder yang sama, jadi namanya tidak boleh kembar.
+
+**Skill yang hanya boleh dipanggil user.** Tiap agent punya pengaturan sendiri, jadi keduanya harus ditulis. Untuk Claude Code, tulis `disable-model-invocation: true` di `SKILL.md`. Untuk Codex, tulis `policy.allow_implicit_invocation: false` di `agents/openai.yaml`. Saat ini belum ada skill bawaan yang memakainya.
 
 ### Versi skill
 
