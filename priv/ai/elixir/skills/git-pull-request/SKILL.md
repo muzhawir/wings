@@ -1,9 +1,9 @@
 ---
 name: git-pull-request
-description: Create or update a GitHub pull request or GitLab merge request with `gh` or `glab`, distilling all commits of the branch into one title and description in the Linux kernel maintainer style, ready to become the squash commit on the default branch. Use when the user asks to open, create, draft, or update a pull request (PR) or merge request (MR), or to squash a branch into one message.
+description: Create or update a GitHub pull request or GitLab merge request with `gh` or `glab`, distilling all commits of the branch into one title and description in the Linux kernel maintainer style, ready to become the squash commit on the default branch. Use when the user asks to open, create, draft, update, or squash-merge a pull request (PR) or merge request (MR), or to squash a branch into one message.
 license: MIT
 metadata:
-    version: "2.0.0"
+    version: "2.1.0"
     author: "https://github.com/muzhawir"
     reference: "https://docs.kernel.org/process/submitting-patches.html, https://docs.kernel.org/process/maintainer-tip.html"
     updated-at: "2027-01-01"
@@ -25,8 +25,8 @@ squashing gets the same title and description; only the squash settings below do
 ## What the request allows
 
 Asking for a pull request allows you to push this one branch and to create or update its pull request, without asking again. It allows nothing
-else: never force-push, push another branch, commit the user's unfinished work, merge, enable auto-merge, close, or change a repository
-setting. Asked only for the message? Push and create nothing (see Output).
+else: never force-push, push another branch, commit the user's unfinished work, enable auto-merge, close, or change a repository setting.
+Merge only when the user asks for that as well (see Merge). Asked only for the message? Push and create nothing (see Output).
 
 ## Check first
 
@@ -109,15 +109,40 @@ rejected, stop and report it: the remote branch holds commits that yours lacks.
 
 ### Squash settings
 
-The description reaches `<base>` only when the repository is set up for it, and neither platform is by default. Check after creating:
+These decide which message the platform's own merge button uses, and by default neither platform uses the description. Check after creating:
 
 - **GitHub:** `gh api repos/{owner}/{repo} --jq '[.squash_merge_commit_title, .squash_merge_commit_message]'` must print `PR_TITLE` and
   `PR_BODY`.
 - **GitLab:** `glab api projects/:id` must show a `squash_commit_template` that holds `%{title}`, a blank line, and `%{description}`. Empty
   means the title only.
 
-Different, or not visible to this account? Tell the user what to set and that, until then, they must paste the message when merging. Changing
-it affects everyone in the repository, so do it only when the user asks.
+Different, or not visible to this account? Tell the user what to set and that, until then, the button uses another message. Changing it
+affects everyone in the repository, so do it only when the user asks.
+
+Even with the right settings, GitHub's button rewraps the description to 72 columns, which breaks lines in the middle of a sentence and drops
+the indent of continued bullets. Tell the user that the 120 columns survive only when they ask you to merge (see Merge), or paste the
+description, without the title, into the squash dialog.
+
+## Merge
+
+Only when the user asks to merge this pull request. It cannot be undone on a shared branch, so check first:
+
+1. **It is complete:** `git status -sb` shows nothing unpushed, and the title and description match the branch as it now stands. Update them
+   first if they do not.
+2. **It may be merged:** every check has passed (`gh pr checks <N>`, `glab ci status`), required reviews are given, and there is no conflict.
+   Otherwise stop and report it; never bypass a requirement (`--admin`) or leave the merge to a later moment (`--auto`, `--auto-merge`).
+
+Take the description from the platform, where the user may have edited it, and pass it to the merge yourself. `<sha>` is the full SHA of the
+head commit you checked, so a later push stops the merge:
+
+- **GitHub:** `gh pr view <N> --json body --jq .body | tr -d '\r' > <file>`, then
+  `gh pr merge <N> --squash --subject "<title> (#<N>)" --body-file <file> --match-head-commit <sha>`. GitHub does not add the number to a
+  subject you pass.
+- **GitLab:** `glab mr merge <N> --squash --squash-message "$(cat <file>)" --sha <sha> --auto-merge=false --yes`, where the file holds the
+  title, a blank line, and the description.
+
+Keep the branch unless the user asks to delete it. Then `git fetch <remote>` and compare the message of the new commit on `<remote>/<base>`
+(`git log -1 --format=%B <commit>`) with the one you passed. Report the commit and any difference; never rewrite `<base>` to correct it.
 
 ## Output
 
@@ -125,7 +150,7 @@ Reply in English by default; when the user asks for or writes in another languag
 English.
 
 After creating or updating, report the URL, whether it was created or updated, the title, and whatever these rules ask you to report. New
-commits make the description out of date: say that it needs an update before the merge.
+commits make the description out of date: say that it needs an update before the merge. After merging, report the commit on `<base>`.
 
 When only the message is wanted, or the tool cannot be used, return the title in one `txt` code block and the description in another. When the
 description holds a Mermaid fence, open and close its block with four backticks, or the inner fence ends it.
