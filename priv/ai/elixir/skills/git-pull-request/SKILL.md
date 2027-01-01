@@ -3,7 +3,7 @@ name: git-pull-request
 description: Create or update a GitHub pull request or GitLab merge request with `gh` or `glab`, distilling all commits of the branch into one title and description in the Linux kernel maintainer style, ready to become the squash commit on the default branch. Use when the user asks to open, create, draft, update, or squash-merge a pull request (PR) or merge request (MR), or to squash a branch into one message.
 license: MIT
 metadata:
-    version: "2.1.0"
+    version: "2.2.0"
     author: "https://github.com/muzhawir"
     reference: "https://docs.kernel.org/process/submitting-patches.html, https://docs.kernel.org/process/maintainer-tip.html"
     updated-at: "2027-01-01"
@@ -67,7 +67,9 @@ Follow Describe your changes in `git-commit`, for the branch as a whole:
 - **Title:** the subject line of `git-commit`, covering every core change of the branch. On GitHub at most 68 characters, because it appends
   ` (#<PR>)`; elsewhere the usual limit.
 - **Description:** the multi-change body of `git-commit`, or its ordinary body when the branch holds one logical change, then the tags. Same
-  format, same 120 columns, Mermaid where a diagram helps. It never repeats the title: the platform already puts that on the first line.
+  format, Mermaid where a diagram helps. It never repeats the title: the platform already puts that on the first line.
+- **No line breaks inside a paragraph or bullet**, however long: each is one line. GitHub shows every line break of a description, so text
+  wrapped at 120 columns looks broken on the page. The merge wraps it to 120 columns for the commit (see Merge).
 - **Permanent content only.** Test results, screenshots, checklists, and questions for reviewers would end up in the history of `<base>`. When
   the user gives such notes, or the project's pull request template asks for them, post them as a comment on the pull request.
 - **Platform syntax:** the description is rendered and acted on, which a commit message is not. Put a word that starts with `@`, such as
@@ -101,11 +103,19 @@ rejected, stop and report it: the remote branch holds commits that yours lacks.
 | Update  | `gh pr edit <N> --title <title> --body-file <file>`              | `glab mr update <N> --title <title> --description-file <file> --yes`                 |
 | Comment | `gh pr comment <N> --body-file <file>`                           | `glab mr note create <N> --resolvable=false --message <text>`                        |
 
+- **Assignee:** the account that is logged in. Add `--assignee @me` to `gh pr create`, or `--assignee <username>` to `glab mr create`, with
+  the name from `glab api user`. When updating, add it only if nobody is assigned: `gh pr edit --add-assignee @me`, or
+  `glab mr update --assignee <username>`.
+- **Labels:** list them with `gh label list --limit 200` or `glab label list --per-page 100`, and add those whose name and description fit the
+  main purpose of the branch, as similar merged pull requests use them: `--label <name>`, or `--add-label <name>` for `gh pr edit`. Usually
+  one is enough. None fits? Add none and say so. Never create a label, and never remove one that a person added.
+- No permission to assign or label, as is common in a fork? Create the pull request without them and report it.
 - Open it ready for review; add `--draft` only when the user asks for a draft.
 - When an option is refused, read the command's `--help`: the installed version may differ.
 - In a fork, `gh pr create` also needs `--head <user>:<branch>`, and `glab mr create` needs `--repo <receiving project>` and
   `--head <fork>`.
-- Read the result back (`gh pr view <N> --json url,title,body`, `glab mr view <N> --output json`) and compare it with what you wrote.
+- Read the result back (`gh pr view <N> --json url,title,body,assignees,labels`, `glab mr view <N> --output json`) and compare it with what
+  you wrote.
 
 ### Squash settings
 
@@ -119,9 +129,8 @@ These decide which message the platform's own merge button uses, and by default 
 Different, or not visible to this account? Tell the user what to set and that, until then, the button uses another message. Changing it
 affects everyone in the repository, so do it only when the user asks.
 
-Even with the right settings, GitHub's button rewraps the description to 72 columns, which breaks lines in the middle of a sentence and drops
-the indent of continued bullets. Tell the user that the 120 columns survive only when they ask you to merge (see Merge), or paste the
-description, without the title, into the squash dialog.
+Even with the right settings, GitHub's button wraps the description to 72 columns and does not indent continued bullets. Tell the user that
+the commit gets its 120 columns only when they ask you to merge (see Merge).
 
 ## Merge
 
@@ -132,14 +141,17 @@ Only when the user asks to merge this pull request. It cannot be undone on a sha
 2. **It may be merged:** every check has passed (`gh pr checks <N>`, `glab ci status`), required reviews are given, and there is no conflict.
    Otherwise stop and report it; never bypass a requirement (`--admin`) or leave the merge to a later moment (`--auto`, `--auto-merge`).
 
-Take the description from the platform, where the user may have edited it, and pass it to the merge yourself. `<sha>` is the full SHA of the
-head commit you checked, so a later push stops the merge:
+Then pass the message to the merge yourself:
 
-- **GitHub:** `gh pr view <N> --json body --jq .body | tr -d '\r' > <file>`, then
-  `gh pr merge <N> --squash --subject "<title> (#<N>)" --body-file <file> --match-head-commit <sha>`. GitHub does not add the number to a
-  subject you pass.
-- **GitLab:** `glab mr merge <N> --squash --squash-message "$(cat <file>)" --sha <sha> --auto-merge=false --yes`, where the file holds the
-  title, a blank line, and the description.
+1. Save the description from the platform, where the user may have edited it, to `<description>`, a file outside the repository:
+   `gh pr view <N> --json body --jq .body`, or the `description` field of `glab mr view <N> --output json`.
+2. Wrap it to 120 columns with the script in this skill's folder, never by hand: `elixir scripts/wrap.exs <description> <message>`. It leaves
+   code fences, indented code, and tags whole.
+3. Merge. `<sha>` is the full SHA of the head commit you checked, so a later push stops the merge:
+   - **GitHub:** `gh pr merge <N> --squash --subject "<title> (#<N>)" --body-file <message> --match-head-commit <sha>`. GitHub does not add
+     the number to a subject you pass.
+   - **GitLab:** `glab mr merge <N> --squash --squash-message "$(cat <file>)" --sha <sha> --auto-merge=false --yes`, where the file holds the
+     title, a blank line, and the wrapped message.
 
 Keep the branch unless the user asks to delete it. Then `git fetch <remote>` and compare the message of the new commit on `<remote>/<base>`
 (`git log -1 --format=%B <commit>`) with the one you passed. Report the commit and any difference; never rewrite `<base>` to correct it.
@@ -149,8 +161,9 @@ Keep the branch unless the user asks to delete it. Then `git fetch <remote>` and
 Reply in English by default; when the user asks for or writes in another language, reply in that one. The title and description stay in
 English.
 
-After creating or updating, report the URL, whether it was created or updated, the title, and whatever these rules ask you to report. New
-commits make the description out of date: say that it needs an update before the merge. After merging, report the commit on `<base>`.
+After creating or updating, report the URL, whether it was created or updated, the title, the assignee, the labels, and whatever these rules
+ask you to report. New commits make the description out of date: say that it needs an update before the merge. After merging, report the
+commit on `<base>`.
 
 When only the message is wanted, or the tool cannot be used, return the title in one `txt` code block and the description in another. When the
 description holds a Mermaid fence, open and close its block with four backticks, or the inner fence ends it.

@@ -717,6 +717,7 @@ priv/ai/
     guidelines/engineering-principles.md
     skills/git-commit/SKILL.md
     skills/git-pull-request/SKILL.md
+    skills/git-pull-request/scripts/wrap.exs
     skills/explain/SKILL.md
     skills/explain/references/evidence.md
     skills/review-anti-patterns/SKILL.md
