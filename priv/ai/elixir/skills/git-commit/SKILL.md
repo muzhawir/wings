@@ -3,7 +3,7 @@ name: git-commit
 description: Write Git commit messages in the Linux kernel maintainer style and create the commits. Use when the user asks to commit, or to create, draft, or improve a commit message. `/git-commit` makes one commit for the task; `/git-commit atomic` makes atomic commits, one per logical change.
 license: MIT
 metadata:
-    version: "2.0.0"
+    version: "2.0.1"
     author: "https://github.com/muzhawir"
     reference: "https://docs.kernel.org/process/submitting-patches.html, https://docs.kernel.org/process/maintainer-tip.html"
     updated-at: "2027-01-01"
@@ -19,8 +19,7 @@ ones below.
 
 ## Deliberate deviations
 
-Pull requests (merge requests on GitLab) are squash-merged into the default branch, with their title and description as the commit message.
-Therefore:
+Pull requests (merge requests on GitLab) are squash-merged into the default branch, with one message for the whole branch. Therefore:
 
 - **Body width:** 120 columns instead of 75.
 - **One commit per task by default**, against "Separate your changes": only the pull request's message (`/git-pull-request`) reaches the

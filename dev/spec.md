@@ -453,7 +453,7 @@ Skill dipilih dengan cara yang sama seperti guideline: dari package yang ada di 
 | Skill | Package | Kegunaan | Keadaan sekarang |
 |---|---|---|---|
 | `git-commit` | Elixir | Menulis pesan commit dengan gaya kernel Linux dan membuat commit-nya | Sudah ada |
-| `git-pull-request` | Elixir | Membuat, memperbarui, atau (jika diminta) me-merge PR/MR lewat `gh` atau `glab`, dengan judul dan deskripsi yang siap menjadi pesan squash-merge | Sudah ada |
+| `git-pull-request` | Elixir | Membuat, memperbarui, atau (jika diminta) me-merge PR/MR lewat `gh` atau `glab`. Seluruh branch diringkas menjadi satu commit di branch `pr/...`, sehingga tombol squash merge langsung memakai pesannya | Sudah ada |
 | `explain` | Elixir | Menjelaskan kode, alur, atau konsep dengan bahasa sederhana | Sudah ada |
 | `review-anti-patterns` | Elixir | Meninjau kode Elixir terhadap katalog anti-pattern dan memperbaiki temuan dari perubahan task | Sudah ada |
 | `elixir-best-practices` | Elixir | Aturan rinci di balik `engineering-principles`: OTP, penulisan kode, data, tes, dan rilis | Sudah ada |
